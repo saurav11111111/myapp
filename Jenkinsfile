@@ -13,47 +13,23 @@ pipeline {
                 checkout scm
 
                 echo 'Source code downloaded from GitHub'
-            }
-        }
+ stage('Build') {
+    agent {
+        label 'node1'
+    }
 
-        stage('Build') {
-            agent {
-                label 'node1'
-            }
+    tools {
+        maven 'maven123'
+    }
 
-            tools {
-                maven 'maven123'
-            }
+    steps {
+        echo 'Starting Maven Build'
 
-            steps {
-                echo 'Building Java Maven application'
+        sh 'mvn clean package'
 
-                sh 'mvn clean package'
+        echo 'Maven Build Completed'
 
-                echo 'Build completed successfully'
-
-                stash name: 'application',
-                      includes: 'target/*.war'
-            }
-        }
-
-        stage('Deploy') {
-            agent {
-                label 'node2'
-            }
-
-            steps {
-                echo 'Deploying application to Tomcat'
-
-                unstash 'application'
-
-                sh '''
-                    sudo install -m 0644 target/myapp-1.0.war \
-                    /var/lib/tomcat10/webapps/myapp.war
-                '''
-
-                echo 'Application deployed successfully'
-            }
-        }
+        stash name: 'application',
+              includes: 'target/*.war'
     }
 }
